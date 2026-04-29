@@ -8,7 +8,7 @@ src = "src"
 [output.html]
 default-theme = "navy"
 preferred-dark-theme = "navy"
-git-repository-url = ""
+git-repository-url = "https://github.com/zhenbodou/tui-tutorial"
 edit-url-template = ""
 mathjax-support = false
 copy-fonts = true
