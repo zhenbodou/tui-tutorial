@@ -1,0 +1,917 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第 16 章 实战项目二：Claude TUI 聊天客户端 - Rust TUI 开发：从入门到精通</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="一本系统讲解使用 Rust 进行终端 UI（TUI）开发的中文教程，重点围绕 Ratatui 与 Crossterm 生态。">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-5515b4c3.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-beb54817.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust TUI 开发：从入门到精通</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第-16-章-实战项目二claude-tui-聊天客户端"><a class="header" href="#第-16-章-实战项目二claude-tui-聊天客户端">第 16 章 实战项目二：Claude TUI 聊天客户端</a></h1>
+<p>第二个实战项目我们做一个<strong>终端里的 AI 聊天客户端</strong>——命名为 <code>claude-tui</code>。它会调用 Anthropic 的 Claude API（你也可以替换成任何 OpenAI 兼容的 endpoint），支持：</p>
+<ul>
+<li>多轮对话历史滚动</li>
+<li>多行文本输入（用 <code>tui-textarea</code>）</li>
+<li>流式（streaming）响应：模型边输出边显示，token-by-token 出现</li>
+<li>中途按 Esc 取消生成</li>
+<li>错误提示与状态条</li>
+<li>配置文件：API key、模型、system prompt</li>
+</ul>
+<blockquote>
+<p>项目代号：<strong><code>claude-tui</code></strong></p>
+<p>大致界面：</p>
+<pre><code class="language-text">┌ Claude TUI ──────────────────────────────────── Sonnet 4.6 ┐
+│                                                            │
+│  USER:                                                     │
+│   how do I read a file in rust?                            │
+│                                                            │
+│  ASSISTANT:                                                │
+│   Use std::fs::read_to_string ...                          │
+│   ▏(streaming)                                             │
+│                                                            │
+├────────────────────────────────────────────────────────────┤
+│ &gt; │                                                        │
+│   │  shift-enter 换行 | enter 发送 | esc 取消              │
+└────────────────────────────────────────────────────────────┘
+</code></pre>
+</blockquote>
+<h2 id="161-准备-api-凭据"><a class="header" href="#161-准备-api-凭据">16.1 准备 API 凭据</a></h2>
+<blockquote>
+<p>⚠️ 本章涉及网络 API。我们假设你有 Anthropic 的 API key（可以在 https://console.anthropic.com 申请）。也可以接 OpenAI、Ollama 等任意兼容 endpoint，只需替换 16.6 中的 HTTP 客户端。</p>
+</blockquote>
+<p>把 API key 放到环境变量 <code>ANTHROPIC_API_KEY</code>，或写进配置文件 <code>~/.config/claude-tui/config.toml</code>。<strong>绝不要把它硬编码进代码或提交到仓库</strong>。</p>
+<h2 id="162-项目结构"><a class="header" href="#162-项目结构">16.2 项目结构</a></h2>
+<pre><code class="language-text">claude-tui/
+├── Cargo.toml
+└── src/
+    ├── main.rs
+    ├── tui.rs            // 启动 / 退出 / panic hook
+    ├── app.rs            // App + 主循环
+    ├── action.rs         // Action 枚举
+    ├── chat.rs           // Anthropic 客户端 + 消息类型
+    ├── config.rs         // 配置加载
+    └── ui/
+        ├── mod.rs
+        ├── history.rs    // 对话历史 widget
+        └── input.rs      // 输入框
+</code></pre>
+<h2 id="163-cargotoml"><a class="header" href="#163-cargotoml">16.3 Cargo.toml</a></h2>
+<pre><code class="language-toml">[package]
+name = "claude-tui"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ratatui   = "0.29"
+crossterm = { version = "0.28", features = ["event-stream"] }
+tokio     = { version = "1.40", features = ["full"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+futures   = "0.3"
+color-eyre = "0.6"
+reqwest   = { version = "0.12", features = ["json", "stream", "rustls-tls"] }
+serde     = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml      = "0.8"
+directories = "5"
+tui-textarea = "0.7"
+unicode-width = "0.2"
+tracing   = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+chrono    = { version = "0.4", features = ["serde"] }
+</code></pre>
+<h2 id="164-配置加载configrs"><a class="header" href="#164-配置加载configrs">16.4 配置加载：config.rs</a></h2>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// src/config.rs
+use std::path::PathBuf;
+use serde::Deserialize;
+
+#[derive(Debug, Deserialize)]
+pub struct Config {
+    pub api_key: Option&lt;String&gt;,
+    pub model:   Option&lt;String&gt;,
+    pub system:  Option&lt;String&gt;,
+    #[serde(default = "default_max_tokens")]
+    pub max_tokens: u32,
+}
+
+fn default_max_tokens() -&gt; u32 { 4096 }
+
+impl Config {
+    pub fn load() -&gt; color_eyre::Result&lt;Self&gt; {
+        // 1. 默认值
+        let mut cfg = Config {
+            api_key: std::env::var("ANTHROPIC_API_KEY").ok(),
+            model:   None,
+            system:  None,
+            max_tokens: default_max_tokens(),
+        };
+
+        // 2. ~/.config/claude-tui/config.toml 覆盖
+        if let Some(path) = config_path() {
+            if path.exists() {
+                let content = std::fs::read_to_string(&amp;path)?;
+                let from_file: Config = toml::from_str(&amp;content)?;
+                if from_file.api_key.is_some() { cfg.api_key = from_file.api_key; }
+                if from_file.model.is_some()   { cfg.model   = from_file.model;   }
+                if from_file.system.is_some()  { cfg.system  = from_file.system;  }
+                cfg.max_tokens = from_file.max_tokens;
+            }
+        }
+        Ok(cfg)
+    }
+
+    pub fn api_key(&amp;self) -&gt; color_eyre::Result&lt;&amp;str&gt; {
+        self.api_key.as_deref().ok_or_else(|| color_eyre::eyre::eyre!(
+            "未找到 API key。请设置环境变量 ANTHROPIC_API_KEY 或在 config.toml 中配置 api_key"
+        ))
+    }
+    pub fn model(&amp;self) -&gt; &amp;str { self.model.as_deref().unwrap_or("claude-sonnet-4-6") }
+}
+
+fn config_path() -&gt; Option&lt;PathBuf&gt; {
+    directories::ProjectDirs::from("dev", "codecow", "claude-tui")
+        .map(|d| d.config_dir().join("config.toml"))
+}
+<span class="boring">}</span></code></pre>
+<h2 id="165-消息模型chatrs"><a class="header" href="#165-消息模型chatrs">16.5 消息模型：chat.rs</a></h2>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// src/chat.rs
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Role { User, Assistant }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Message {
+    pub role: Role,
+    pub content: String,
+}
+
+impl Message {
+    pub fn user(text: impl Into&lt;String&gt;) -&gt; Self     { Self { role: Role::User,      content: text.into() } }
+    pub fn assistant(text: impl Into&lt;String&gt;) -&gt; Self { Self { role: Role::Assistant, content: text.into() } }
+}
+<span class="boring">}</span></code></pre>
+<p>接下来是 Anthropic API 客户端。我们手写一个最小封装，避免拉一个完整 SDK：</p>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// src/chat.rs (continued)
+use futures::stream::{Stream, StreamExt};
+use reqwest::Client;
+use std::pin::Pin;
+
+pub struct Anthropic {
+    client: Client,
+    api_key: String,
+    model: String,
+    max_tokens: u32,
+    system: Option&lt;String&gt;,
+}
+
+impl Anthropic {
+    pub fn new(api_key: String, model: String, max_tokens: u32, system: Option&lt;String&gt;) -&gt; Self {
+        Self { client: Client::new(), api_key, model, max_tokens, system }
+    }
+
+    /// 返回一个流，每一项是一段 token 文本（可能是空字符串，遇到错误返回 Err）。
+    pub async fn stream(
+        &amp;self,
+        history: Vec&lt;Message&gt;,
+    ) -&gt; color_eyre::Result&lt;Pin&lt;Box&lt;dyn Stream&lt;Item = color_eyre::Result&lt;StreamEvent&gt;&gt; + Send&gt;&gt;&gt; {
+        #[derive(Serialize)]
+        struct Req&lt;'a&gt; {
+            model: &amp;'a str,
+            max_tokens: u32,
+            stream: bool,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            system: Option&lt;&amp;'a str&gt;,
+            messages: &amp;'a [Message],
+        }
+
+        let body = Req {
+            model: &amp;self.model,
+            max_tokens: self.max_tokens,
+            stream: true,
+            system: self.system.as_deref(),
+            messages: &amp;history,
+        };
+
+        let resp = self.client
+            .post("https://api.anthropic.com/v1/messages")
+            .header("x-api-key", &amp;self.api_key)
+            .header("anthropic-version", "2023-06-01")
+            .header("content-type", "application/json")
+            .json(&amp;body)
+            .send()
+            .await?
+            .error_for_status()?;
+
+        // SSE: 一行一行读
+        let mut lines = resp.bytes_stream().eventsource();
+        let stream = async_stream::stream! {
+            while let Some(event) = lines.next().await {
+                match event {
+                    Ok(ev) =&gt; {
+                        if ev.data.is_empty() { continue; }
+                        match serde_json::from_str::&lt;RawEvent&gt;(&amp;ev.data) {
+                            Ok(re) =&gt; {
+                                if let Some(out) = re.into_event() { yield Ok(out); }
+                            }
+                            Err(e) =&gt; yield Err(color_eyre::eyre::eyre!("解析 SSE 失败: {e}")),
+                        }
+                    }
+                    Err(e) =&gt; { yield Err(e.into()); break; }
+                }
+            }
+        };
+        Ok(Box::pin(stream))
+    }
+}
+
+#[derive(Debug)]
+pub enum StreamEvent {
+    Delta(String),  // 一段文本
+    End,            // 流结束
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type")]
+enum RawEvent {
+    #[serde(rename = "content_block_delta")]
+    BlockDelta { delta: Delta },
+    #[serde(rename = "message_stop")]
+    MessageStop,
+    #[serde(other)]
+    Other,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type")]
+enum Delta {
+    #[serde(rename = "text_delta")]
+    Text { text: String },
+    #[serde(other)]
+    Other,
+}
+
+impl RawEvent {
+    fn into_event(self) -&gt; Option&lt;StreamEvent&gt; {
+        match self {
+            RawEvent::BlockDelta { delta: Delta::Text { text } } =&gt; Some(StreamEvent::Delta(text)),
+            RawEvent::MessageStop =&gt; Some(StreamEvent::End),
+            _ =&gt; None,
+        }
+    }
+}
+<span class="boring">}</span></code></pre>
+<blockquote>
+<p>上面我们用了一个 helper crate <code>eventsource-stream</code>（重命名为 <code>eventsource</code>）。如果你不想引入它，可以手写 SSE 行解析（按 <code>\n\n</code> 分块、识别 <code>data: </code> 前缀）。</p>
+<pre><code class="language-toml">eventsource-stream = "0.2"
+async-stream = "0.3"
+</code></pre>
+<p>并把 <code>bytes_stream().eventsource()</code> 替换成对应函数。或者直接看下面 16.6 的简化版本。</p>
+</blockquote>
+<h3 id="1651-简化的手写-sse不依赖额外-crate"><a class="header" href="#1651-简化的手写-sse不依赖额外-crate">16.5.1 简化的手写 SSE（不依赖额外 crate）</a></h3>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use futures::StreamExt;
+
+let resp = self.client.post(...).send().await?.error_for_status()?;
+let mut bytes = resp.bytes_stream();
+let mut buf = String::new();
+
+let stream = async_stream::stream! {
+    while let Some(chunk) = bytes.next().await {
+        match chunk {
+            Ok(b) =&gt; {
+                buf.push_str(&amp;String::from_utf8_lossy(&amp;b));
+                while let Some(idx) = buf.find("\n\n") {
+                    let event = buf[..idx].to_string();
+                    buf.drain(..=idx + 1);
+                    for line in event.lines() {
+                        if let Some(rest) = line.strip_prefix("data: ") {
+                            if rest.trim() == "[DONE]" {
+                                yield Ok(StreamEvent::End);
+                                return;
+                            }
+                            match serde_json::from_str::&lt;RawEvent&gt;(rest) {
+                                Ok(re) =&gt; if let Some(ev) = re.into_event() { yield Ok(ev); },
+                                Err(e) =&gt; yield Err(color_eyre::eyre::eyre!("SSE 解析失败: {e}")),
+                            }
+                        }
+                    }
+                }
+            }
+            Err(e) =&gt; { yield Err(e.into()); break; }
+        }
+    }
+};
+<span class="boring">}</span></code></pre>
+<h2 id="166-action-枚举actionrs"><a class="header" href="#166-action-枚举actionrs">16.6 Action 枚举：action.rs</a></h2>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// src/action.rs
+use crossterm::event::KeyEvent;
+
+#[derive(Debug)]
+pub enum Action {
+    Tick,
+    Key(KeyEvent),
+    Send(String),
+    AssistantDelta(String),
+    AssistantDone,
+    AssistantError(String),
+    Cancel,
+    Quit,
+}
+<span class="boring">}</span></code></pre>
+<h2 id="167-ui-组件uihistoryrs--uiinputrs"><a class="header" href="#167-ui-组件uihistoryrs--uiinputrs">16.7 UI 组件：ui/history.rs + ui/input.rs</a></h2>
+<h3 id="1671-historyrs"><a class="header" href="#1671-historyrs">16.7.1 history.rs</a></h3>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// src/ui/history.rs
+use ratatui::{prelude::*, widgets::*};
+use crate::chat::{Message, Role};
+
+pub struct HistoryView&lt;'a&gt; {
+    pub messages: &amp;'a [Message],
+    pub assistant_buffer: &amp;'a str,
+    pub status: Status&lt;'a&gt;,
+}
+
+pub enum Status&lt;'a&gt; {
+    Idle,
+    Streaming,
+    Error(&amp;'a str),
+}
+
+impl&lt;'a&gt; HistoryView&lt;'a&gt; {
+    pub fn render(self, frame: &amp;mut Frame, area: Rect) {
+        let mut text = Vec::&lt;Line&gt;::new();
+
+        for m in self.messages {
+            let header = match m.role {
+                Role::User      =&gt; Line::from("USER:".bold().fg(Color::Cyan)),
+                Role::Assistant =&gt; Line::from("ASSISTANT:".bold().fg(Color::Magenta)),
+            };
+            text.push(header);
+            for line in m.content.lines() {
+                text.push(Line::from(format!("  {}", line)));
+            }
+            text.push(Line::from(""));
+        }
+
+        // 当前正在流式生成的回复
+        if !self.assistant_buffer.is_empty() || matches!(self.status, Status::Streaming) {
+            text.push(Line::from("ASSISTANT:".bold().fg(Color::Magenta)));
+            for line in self.assistant_buffer.lines() {
+                text.push(Line::from(format!("  {}", line)));
+            }
+            if matches!(self.status, Status::Streaming) {
+                text.push(Line::from("  ▏(streaming)".dim()));
+            }
+            text.push(Line::from(""));
+        }
+
+        if let Status::Error(e) = self.status {
+            text.push(Line::from(format!("[error] {}", e).red()));
+        }
+
+        let total_lines = text.len() as u16;
+        let h = area.height.saturating_sub(2);
+        let scroll = total_lines.saturating_sub(h);
+
+        let block = Block::bordered().title(" Claude TUI ");
+        let para = Paragraph::new(text)
+            .block(block)
+            .wrap(Wrap { trim: false })
+            .scroll((scroll, 0));
+        frame.render_widget(para, area);
+    }
+}
+<span class="boring">}</span></code></pre>
+<h3 id="1672-inputrs"><a class="header" href="#1672-inputrs">16.7.2 input.rs</a></h3>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// src/ui/input.rs
+use ratatui::{prelude::*, widgets::*};
+use tui_textarea::TextArea;
+
+pub fn render(frame: &amp;mut Frame, area: Rect, ta: &amp;TextArea, hint: &amp;str) {
+    let block = Block::bordered().title(" Input ");
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+
+    let [edit, hint_area] = Layout::vertical([
+        Constraint::Min(1),
+        Constraint::Length(1),
+    ]).areas(inner);
+
+    frame.render_widget(ta, edit);
+    frame.render_widget(
+        Paragraph::new(hint).style(Style::default().add_modifier(Modifier::DIM)),
+        hint_area,
+    );
+}
+<span class="boring">}</span></code></pre>
+<p><code>TextArea</code> 自身就是 <code>Widget</code> —— 它封装好了多行编辑、光标位置、视觉滚动。你只要把 KeyEvent 喂给它的 <code>input(...)</code> 即可。</p>
+<h2 id="168-主循环apprs"><a class="header" href="#168-主循环apprs">16.8 主循环：app.rs</a></h2>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// src/app.rs
+use std::time::Duration;
+
+use crossterm::event::{Event, EventStream, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
+use futures::StreamExt;
+use ratatui::prelude::*;
+use tokio::sync::mpsc;
+use tokio::time::interval;
+use tokio_util::sync::CancellationToken;
+use tui_textarea::TextArea;
+
+use crate::action::Action;
+use crate::chat::{Anthropic, Message, Role, StreamEvent};
+use crate::config::Config;
+use crate::ui::{history::{HistoryView, Status}, input};
+
+pub struct App {
+    cfg: Config,
+    api: Anthropic,
+    history: Vec&lt;Message&gt;,
+    streaming: Option&lt;String&gt;,            // 正在累积的 assistant 回复
+    error: Option&lt;String&gt;,
+    ta: TextArea&lt;'static&gt;,
+    cancel: Option&lt;CancellationToken&gt;,
+    quit: bool,
+}
+
+impl App {
+    pub fn new(cfg: Config) -&gt; color_eyre::Result&lt;Self&gt; {
+        let api = Anthropic::new(
+            cfg.api_key()?.to_string(),
+            cfg.model().to_string(),
+            cfg.max_tokens,
+            cfg.system.clone(),
+        );
+        let mut ta = TextArea::default();
+        ta.set_placeholder_text("和 Claude 说点什么…");
+
+        Ok(Self {
+            cfg, api,
+            history: vec![],
+            streaming: None, error: None,
+            ta, cancel: None, quit: false,
+        })
+    }
+
+    fn handle_key(&amp;mut self, k: KeyEvent, tx: &amp;mpsc::UnboundedSender&lt;Action&gt;) {
+        if k.kind != KeyEventKind::Press { return; }
+        match (k.code, k.modifiers) {
+            (KeyCode::Char('c'), KeyModifiers::CONTROL) =&gt; self.quit = true,
+            (KeyCode::Esc, _) =&gt; {
+                if let Some(token) = self.cancel.take() {
+                    token.cancel();
+                    let _ = tx.send(Action::AssistantError("已取消".into()));
+                }
+            }
+            (KeyCode::Enter, KeyModifiers::SHIFT) =&gt; {
+                self.ta.insert_newline();
+            }
+            (KeyCode::Enter, _) =&gt; {
+                let text = self.ta.lines().join("\n").trim().to_string();
+                if text.is_empty() || self.cancel.is_some() { return; }
+                self.ta = TextArea::default();
+                self.ta.set_placeholder_text("和 Claude 说点什么…");
+                let _ = tx.send(Action::Send(text));
+            }
+            _ =&gt; {
+                self.ta.input(k);
+            }
+        }
+    }
+
+    fn send(&amp;mut self, text: String, tx: mpsc::UnboundedSender&lt;Action&gt;) {
+        self.history.push(Message::user(text));
+        self.streaming = Some(String::new());
+        self.error = None;
+
+        let token = CancellationToken::new();
+        self.cancel = Some(token.clone());
+
+        let api    = self.api.clone(); // 注：需要为 Anthropic 实现 Clone（克隆 reqwest::Client 是廉价的）
+        let history = self.history.clone();
+
+        tokio::spawn(async move {
+            let result = async {
+                let mut stream = api.stream(history).await?;
+                while let Some(item) = tokio::select! {
+                    _ = token.cancelled() =&gt; None,
+                    next = stream.next() =&gt; next,
+                } {
+                    match item {
+                        Ok(StreamEvent::Delta(t)) =&gt; { let _ = tx.send(Action::AssistantDelta(t)); }
+                        Ok(StreamEvent::End)     =&gt; { let _ = tx.send(Action::AssistantDone); break; }
+                        Err(e)                   =&gt; return Err(e),
+                    }
+                }
+                Ok::&lt;_, color_eyre::eyre::Report&gt;(())
+            }.await;
+
+            if let Err(e) = result {
+                let _ = tx.send(Action::AssistantError(e.to_string()));
+            }
+        });
+    }
+
+    fn handle_action(&amp;mut self, act: Action, tx: &amp;mpsc::UnboundedSender&lt;Action&gt;) {
+        match act {
+            Action::Quit =&gt; self.quit = true,
+            Action::Tick =&gt; {}
+            Action::Key(k) =&gt; self.handle_key(k, tx),
+            Action::Send(text) =&gt; self.send(text, tx.clone()),
+            Action::AssistantDelta(t) =&gt; {
+                if let Some(buf) = self.streaming.as_mut() { buf.push_str(&amp;t); }
+            }
+            Action::AssistantDone =&gt; {
+                if let Some(buf) = self.streaming.take() {
+                    self.history.push(Message::assistant(buf));
+                }
+                self.cancel = None;
+            }
+            Action::AssistantError(e) =&gt; {
+                if let Some(buf) = self.streaming.take() {
+                    if !buf.is_empty() { self.history.push(Message::assistant(buf)); }
+                }
+                self.error = Some(e);
+                self.cancel = None;
+            }
+            Action::Cancel =&gt; {
+                if let Some(t) = self.cancel.take() { t.cancel(); }
+            }
+        }
+    }
+
+    pub fn view(&amp;mut self, frame: &amp;mut Frame) {
+        use Constraint::*;
+        let [history_area, input_area] = Layout::vertical([Min(0), Length(7)]).areas(frame.area());
+
+        let buf = self.streaming.as_deref().unwrap_or("");
+        let status = if self.cancel.is_some() {
+            Status::Streaming
+        } else if let Some(e) = &amp;self.error {
+            Status::Error(e)
+        } else {
+            Status::Idle
+        };
+        HistoryView { messages: &amp;self.history, assistant_buffer: buf, status }
+            .render(frame, history_area);
+
+        let hint = match (&amp;self.cancel, &amp;self.error) {
+            (Some(_), _)  =&gt; "Esc 取消生成 | Ctrl-C 退出",
+            (None, Some(_)) =&gt; "Enter 重新发送 | Ctrl-C 退出",
+            _ =&gt; "Enter 发送 | Shift-Enter 换行 | Ctrl-C 退出",
+        };
+        input::render(frame, input_area, &amp;self.ta, hint);
+    }
+}
+
+pub async fn run&lt;B: Backend&gt;(terminal: &amp;mut Terminal&lt;B&gt;, cfg: Config) -&gt; color_eyre::Result&lt;()&gt; {
+    let mut app = App::new(cfg)?;
+    let (tx, mut rx) = mpsc::unbounded_channel::&lt;Action&gt;();
+
+    {
+        let tx = tx.clone();
+        tokio::spawn(async move {
+            let mut events = EventStream::new();
+            while let Some(Ok(ev)) = events.next().await {
+                if let Event::Key(k) = ev { let _ = tx.send(Action::Key(k)); }
+            }
+        });
+    }
+    {
+        let tx = tx.clone();
+        tokio::spawn(async move {
+            let mut t = interval(Duration::from_millis(100));
+            loop { t.tick().await; if tx.send(Action::Tick).is_err() { break; } }
+        });
+    }
+
+    while let Some(action) = rx.recv().await {
+        app.handle_action(action, &amp;tx);
+        terminal.draw(|f| app.view(f))?;
+        if app.quit { break; }
+    }
+    Ok(())
+}
+<span class="boring">}</span></code></pre>
+<blockquote>
+<p>让 <code>Anthropic</code> 可 <code>Clone</code>：手动派生</p>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[derive(Clone)]
+pub struct Anthropic { ... }
+<span class="boring">}</span></code></pre>
+<p><code>reqwest::Client</code> 内部已有 <code>Arc</code>，clone 廉价。</p>
+</blockquote>
+<h2 id="169-mainrs"><a class="header" href="#169-mainrs">16.9 main.rs</a></h2>
+<pre class="playground"><code class="language-rust edition2021">mod action;
+mod app;
+mod chat;
+mod config;
+mod tui;
+mod ui {
+    pub mod history;
+    pub mod input;
+}
+
+#[tokio::main]
+async fn main() -&gt; color_eyre::Result&lt;()&gt; {
+    color_eyre::install()?;
+
+    // 日志写文件
+    let appender = tracing_appender::rolling::never(".", "claude-tui.log");
+    let (writer, _guard) = tracing_appender::non_blocking(appender);
+    tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+        .with_writer(writer)
+        .init();
+
+    let cfg = config::Config::load()?;
+    tui::install_panic_hook();
+    let mut terminal = tui::init()?;
+    let result = app::run(&amp;mut terminal, cfg).await;
+    tui::restore()?;
+    result
+}</code></pre>
+<p><code>tui.rs</code> 与第 15 章相同（启用 raw mode + 备用屏 + panic hook），略。</p>
+<h2 id="1610-跑起来"><a class="header" href="#1610-跑起来">16.10 跑起来</a></h2>
+<pre><code class="language-bash">export ANTHROPIC_API_KEY=sk-ant-...
+cd claude-tui
+cargo run
+</code></pre>
+<p>应当出现：</p>
+<ul>
+<li>顶部历史区是空的。</li>
+<li>底部输入框，光标在闪。</li>
+<li>输入“hello“，按 Enter，模型开始流式回复，<code>▏(streaming)</code> 提示。</li>
+<li>流式期间按 Esc 中断；按 Ctrl-C 退出整个程序。</li>
+</ul>
+<h2 id="1611-我们用到了哪些章节"><a class="header" href="#1611-我们用到了哪些章节">16.11 我们用到了哪些章节</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>章节</th><th>应用</th></tr>
+</thead>
+<tbody>
+<tr><td>第 4 章</td><td>启动 / panic hook 模板</td></tr>
+<tr><td>第 6 章</td><td>Paragraph / Block / Wrap</td></tr>
+<tr><td>第 7 章</td><td>上下两段 Layout</td></tr>
+<tr><td>第 8 章</td><td>role 区分着色（cyan / magenta）</td></tr>
+<tr><td>第 9 章</td><td>Shift+Enter 换行 vs Enter 发送</td></tr>
+<tr><td>第 10–11 章</td><td>Action 枚举 + tokio 异步</td></tr>
+<tr><td>第 11 章</td><td>reqwest 流 + CancellationToken 取消</td></tr>
+<tr><td>第 12 章</td><td>HistoryView 复合组件</td></tr>
+<tr><td>第 14 章</td><td>用 <code>recv_many</code> 做 batch（建议作为练习）</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="1612-课后挑战"><a class="header" href="#1612-课后挑战">16.12 课后挑战</a></h2>
+<ol>
+<li><strong>Markdown 渲染</strong>：用 <code>comrak</code> 或 <code>pulldown-cmark</code> 解析 Claude 的 Markdown 输出，把代码块用不同颜色显示。</li>
+<li><strong>会话保存 / 恢复</strong>：把 history 序列化为 JSON 落盘，启动时加载，支持 <code>--session foo.json</code>。</li>
+<li><strong>多模型切换</strong>：在 UI 上加一个右上角下拉框，按 <code>m</code> 切换 Sonnet / Opus / Haiku。</li>
+<li><strong>多窗口 / 多对话</strong>：用左侧 List 显示已有会话，按 <code>n</code> 新建、<code>Tab</code> 切换。</li>
+<li><strong>接 OpenAI 兼容服务</strong>：把 <code>Anthropic</code> 抽象成 <code>trait LLM</code>，再实现一个 <code>OpenAi</code> 版本，让用户通过配置选择。</li>
+<li><strong>真·性能优化</strong>：把 <code>AssistantDelta</code> 用第 14 章的 batch 方案（<code>recv_many</code>）合并，每帧只 redraw 一次，测量帧率改善。</li>
+</ol>
+<p>完成这两个项目，你已经把 TUI 开发的全部核心知识用上了。下一步就是去实现自己脑子里那个一直想做的工具 — 现在你有能力做了。</p>
+<p>下面附录里还有“常用 crate 速查“、“调试技巧“和“学习资源”，可以做参考资料随时查阅。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch15-project-htop.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="appendix-a-crates.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch15-project-htop.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="appendix-a-crates.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

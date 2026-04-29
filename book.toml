@@ -1,0 +1,39 @@
+[book]
+title = "Rust TUI 开发：从入门到精通"
+authors = ["codecow"]
+description = "一本系统讲解使用 Rust 进行终端 UI（TUI）开发的中文教程，重点围绕 Ratatui 与 Crossterm 生态。"
+language = "zh-CN"
+src = "src"
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+git-repository-url = ""
+edit-url-template = ""
+mathjax-support = false
+copy-fonts = true
+no-section-label = false
+
+[output.html.fold]
+enable = true
+level = 1
+
+[output.html.playground]
+editable = false
+copyable = true
+copy-js = true
+line-numbers = true
+
+[output.html.search]
+enable = true
+limit-results = 30
+teaser-word-count = 30
+use-boolean-and = true
+boost-title = 2
+boost-hierarchy = 1
+boost-paragraph = 1
+expand = true
+heading-split-level = 3
+
+[rust]
+edition = "2021"

@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "mini-top",
+    "claude-tui",
+]
+
+# 把发布配置统一放工作区，子项目继承
+[workspace.package]
+edition = "2021"
+authors = ["codecow"]
+license = "MIT OR Apache-2.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

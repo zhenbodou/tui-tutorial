@@ -1,0 +1,487 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第 10 章 状态管理与应用架构（Elm/MVU 模式） - Rust TUI 开发：从入门到精通</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="一本系统讲解使用 Rust 进行终端 UI（TUI）开发的中文教程，重点围绕 Ratatui 与 Crossterm 生态。">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-5515b4c3.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-beb54817.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust TUI 开发：从入门到精通</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第-10-章-状态管理与应用架构elmmvu-模式"><a class="header" href="#第-10-章-状态管理与应用架构elmmvu-模式">第 10 章 状态管理与应用架构（Elm/MVU 模式）</a></h1>
+<p>写到这里，你已经可以做出能运行的 Ratatui 程序。这一章我们退一步谈“<strong>怎么组织代码</strong>“。一个 100 行的 demo 怎么写都没问题，但当你的 App 有 5 个页签、2 个弹窗、1 个后台轮询任务、3 个全局快捷键时，结构就开始重要了。</p>
+<h2 id="101-立即模式--状态归你管--自然适合-mvu"><a class="header" href="#101-立即模式--状态归你管--自然适合-mvu">10.1 立即模式 + 状态归你管 = 自然适合 MVU</a></h2>
+<p>回顾一下 Ratatui 的渲染模型：</p>
+<ul>
+<li>每一帧，Ratatui 调用 <code>app.ui(frame)</code>，根据 <code>app</code> 的当前状态描述这一帧。</li>
+<li>应用状态由我们持有，Ratatui 不管。</li>
+</ul>
+<p>这个模式天然契合<strong>Elm Architecture</strong>（也叫 <strong>MVU</strong>：Model-View-Update）。它把一个应用的运转分成三件事：</p>
+<pre><code class="language-text">       ┌────────────┐
+       │   Model    │  应用的全部状态
+       └──────┬─────┘
+              │
+   ┌──────────┴───────────┐
+   ▼                      ▼
+┌──────┐               ┌──────────┐
+│ View │── render ────▶│ Terminal │
+└──┬───┘               └──────────┘
+   │
+   │ events (key, tick, async msg, ...)
+   ▼
+┌──────────────┐
+│   Update     │  纯函数: (Model, Msg) → Model
+└──────┬───────┘
+       │
+       └──── 更新后回到 Model
+</code></pre>
+<ul>
+<li><strong>Model</strong>：唯一的“应用状态结构体“。</li>
+<li><strong>View</strong>：纯函数，把 Model 渲染成画面。</li>
+<li><strong>Update</strong>：纯函数，处理事件 / 消息，<strong>返回新 Model</strong>（或修改现有 Model）。</li>
+</ul>
+<p>这是一种已被证明非常适合 TUI 的架构。</p>
+<h2 id="102-一个-mvu-计数器"><a class="header" href="#102-一个-mvu-计数器">10.2 一个 MVU 计数器</a></h2>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// 用消息描述"会发生什么"
+enum Msg {
+    Increment,
+    Decrement,
+    Reset,
+    Quit,
+}
+
+struct Model {
+    counter: i32,
+    quit:    bool,
+}
+
+impl Model {
+    fn new() -&gt; Self { Self { counter: 0, quit: false } }
+}
+
+fn update(model: &amp;mut Model, msg: Msg) {
+    match msg {
+        Msg::Increment =&gt; model.counter += 1,
+        Msg::Decrement =&gt; model.counter -= 1,
+        Msg::Reset     =&gt; model.counter = 0,
+        Msg::Quit      =&gt; model.quit = true,
+    }
+}
+
+fn view(model: &amp;Model, frame: &amp;mut Frame) {
+    let para = Paragraph::new(format!("Counter = {}", model.counter))
+        .block(Block::bordered().title(" Counter "));
+    frame.render_widget(para, frame.area());
+}
+
+// 把"键盘事件"翻译成"消息"
+fn handle_key(key: KeyEvent) -&gt; Option&lt;Msg&gt; {
+    if key.kind != KeyEventKind::Press { return None; }
+    match key.code {
+        KeyCode::Char('+') | KeyCode::Char('=') =&gt; Some(Msg::Increment),
+        KeyCode::Char('-')                      =&gt; Some(Msg::Decrement),
+        KeyCode::Char('r')                      =&gt; Some(Msg::Reset),
+        KeyCode::Char('q') | KeyCode::Esc       =&gt; Some(Msg::Quit),
+        _ =&gt; None,
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>主循环：</p>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let mut model = Model::new();
+while !model.quit {
+    terminal.draw(|f| view(&amp;model, f))?;
+    if event::poll(Duration::from_millis(100))? {
+        if let Event::Key(k) = event::read()? {
+            if let Some(msg) = handle_key(k) {
+                update(&amp;mut model, msg);
+            }
+        }
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>是不是结构清楚很多？关键好处：</p>
+<ul>
+<li><code>update</code> 是纯函数，<strong>容易写单元测试</strong>（“给定 Msg::Increment，counter 应该变成 +1”）。</li>
+<li><code>view</code> 也是纯函数，<strong>容易做快照测试</strong>（“给定 counter=5，渲染结果应该包含字符串 ‘Counter = 5’”）。</li>
+<li>业务复杂时再扩消息种类，不会动到 view。</li>
+</ul>
+<h2 id="103-把多页签--模态--弹窗装进同一个-model"><a class="header" href="#103-把多页签--模态--弹窗装进同一个-model">10.3 把多页签 / 模态 / 弹窗装进同一个 Model</a></h2>
+<p>复杂应用通常长这样：</p>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>enum Mode { Browse, Edit, Search, Confirm }
+
+struct AppState {
+    mode:        Mode,
+    tab:         Tab,
+    tab_index:   usize,
+    files:       Vec&lt;FileEntry&gt;,
+    file_state:  ListState,
+    search_input: tui_input::Input,
+    confirm_msg: Option&lt;String&gt;,
+    error:       Option&lt;String&gt;,
+    quit:        bool,
+}
+<span class="boring">}</span></code></pre>
+<p>要点：</p>
+<ul>
+<li><strong>状态扁平化</strong>：能放顶层就放顶层，少嵌套。</li>
+<li><strong>互斥 UI 用枚举表达</strong>：例如 <code>mode</code> 决定主交互模式。</li>
+<li><strong>空状态用 Option</strong>：<code>error: Option&lt;String&gt;</code>、<code>confirm_msg: Option&lt;String&gt;</code>，None 表示“现在没有“。</li>
+</ul>
+<h2 id="104-消息也能有层次"><a class="header" href="#104-消息也能有层次">10.4 消息也能有层次</a></h2>
+<p>随消息变多，扁平 enum 会变得很臃肿。可以分组：</p>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>enum Msg {
+    Browse(BrowseMsg),
+    Edit(EditMsg),
+    Search(SearchMsg),
+    Global(GlobalMsg),
+}
+
+enum BrowseMsg { Up, Down, Open, Delete }
+enum EditMsg   { Char(char), Backspace, Save }
+enum SearchMsg { Char(char), Submit, Cancel }
+enum GlobalMsg { Quit, ToggleHelp }
+
+fn update(model: &amp;mut AppState, msg: Msg) {
+    match msg {
+        Msg::Browse(m) =&gt; update_browse(model, m),
+        Msg::Edit(m)   =&gt; update_edit(model, m),
+        Msg::Search(m) =&gt; update_search(model, m),
+        Msg::Global(m) =&gt; update_global(model, m),
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>这样 <code>update</code> 主函数只是分发器，实际逻辑分到各小函数里。</p>
+<h2 id="105-command副作用怎么办"><a class="header" href="#105-command副作用怎么办">10.5 Command（副作用）怎么办？</a></h2>
+<p>纯函数 update 解决了“改状态“的问题。可如果消息要触发“网络请求“、“读文件”、“延时执行“这些副作用怎么办？</p>
+<p>Elm 的回答是 <strong>Command</strong>：</p>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>enum Cmd {
+    None,
+    Fetch(reqwest::Url),
+    SaveFile(PathBuf, String),
+    Delay(Duration, Msg),
+    Batch(Vec&lt;Cmd&gt;),
+}
+
+fn update(model: &amp;mut Model, msg: Msg) -&gt; Cmd {
+    match msg {
+        Msg::Save =&gt; {
+            model.saving = true;
+            Cmd::SaveFile(model.path.clone(), model.content.clone())
+        }
+        Msg::Saved =&gt; {
+            model.saving = false;
+            Cmd::None
+        }
+        ...
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>主循环把 <code>Cmd</code> 派发给一个执行器（runtime），执行器在合适的时机产生新的 <code>Msg</code> 喂回 update：</p>
+<pre><code class="language-text">                ┌─────────┐
+   event ────▶  │ update  │ ──▶ Cmd ──▶ runtime ──▶ Msg ──▶ update ...
+                └─────────┘
+                     │
+                     ▼
+                  new model
+                     │
+                     ▼
+                   view
+</code></pre>
+<p>第 11 章异步会把这套实际跑起来——用 <code>tokio::spawn</code> 执行命令，用 <code>mpsc::Sender&lt;Msg&gt;</code> 把结果送回主循环。</p>
+<h2 id="106-action-vs-msg另一种命名约定"><a class="header" href="#106-action-vs-msg另一种命名约定">10.6 Action vs Msg：另一种命名约定</a></h2>
+<p>社区 Ratatui 项目（如 <code>ratatui-async-template</code>）经常用 <code>Action</code> 替代 <code>Msg</code>：</p>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub enum Action {
+    Tick,
+    Render,
+    Quit,
+    KeyPress(KeyEvent),
+    Resize(u16, u16),
+    Custom(AppAction),
+}
+<span class="boring">}</span></code></pre>
+<p>含义一样，习惯随你。本书后续我们会用 <code>Action</code>。</p>
+<h2 id="107-一个完整的分模块项目骨架"><a class="header" href="#107-一个完整的分模块项目骨架">10.7 一个完整的“分模块“项目骨架</a></h2>
+<p>到了千行规模我推荐这样组织目录：</p>
+<pre><code class="language-text">src/
+├── main.rs            // 入口：装 panic hook、启动 runtime
+├── tui.rs             // init_terminal / restore_terminal / 事件 channel
+├── app.rs             // App 结构体 + 主循环
+├── action.rs          // Action / Msg 枚举
+├── components/        // 每个"页面"或"组件"是一个文件
+│   ├── mod.rs
+│   ├── home.rs
+│   ├── search.rs
+│   └── help_popup.rs
+├── theme.rs           // 第 8 章的 Theme
+├── config.rs          // serde + dirs，配置文件
+├── error.rs           // 自定义错误
+└── lib.rs             // 重新导出
+</code></pre>
+<p><code>Component</code> trait（社区 idiom）：</p>
+<pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub trait Component {
+    fn handle_event(&amp;mut self, event: &amp;Event) -&gt; Option&lt;Action&gt; { None }
+    fn update(&amp;mut self, action: Action) -&gt; Option&lt;Action&gt; { None }
+    fn draw(&amp;mut self, frame: &amp;mut Frame, area: Rect);
+}
+<span class="boring">}</span></code></pre>
+<p>主 App 持有一个 <code>Vec&lt;Box&lt;dyn Component&gt;&gt;</code>，把事件 / action 沿着列表传递。这个模式我们会在第 15 章项目里实际用到。</p>
+<h2 id="108-为什么要这么麻烦"><a class="header" href="#108-为什么要这么麻烦">10.8 为什么要这么麻烦？</a></h2>
+<p>如果你只写小工具，按上一章的“事件 → match → 改状态 → 重绘“足够了。但<strong>当你将来想给 TUI 加单元测试、支持多页签、做异步、想替换主题</strong>——这些需求用 ad-hoc 写法很快会变成意大利面。MVU 把这些事变得可控：</p>
+<ul>
+<li>update 是纯函数 → 可测试。</li>
+<li>view 是纯函数 → 可测试 + 快照。</li>
+<li>副作用集中在 runtime → 替换网络 / IO 实现就能 mock。</li>
+<li>消息流是显式的 → 调试时打印 Action 流即可还原行为。</li>
+</ul>
+<h2 id="109-本章小结"><a class="header" href="#109-本章小结">10.9 本章小结</a></h2>
+<ul>
+<li>Ratatui 立即模式天然契合 Elm MVU 模式。</li>
+<li>用 <code>Model + View + Update</code> 组织代码，update 写成纯函数。</li>
+<li>用 <code>Cmd</code> / <code>Action</code> 显式表达副作用与消息。</li>
+<li>中等以上规模项目按“main / tui / app / action / components / theme / config“分模块。</li>
+<li>这套架构不是“高级技巧“，而是为后面<strong>异步</strong>与<strong>测试</strong>做准备。</li>
+</ul>
+<h2 id="练习"><a class="header" href="#练习">练习</a></h2>
+<ol>
+<li>把第 4 章计数器小程序重构成 Model/View/Update 三个独立函数，写一个 <code>#[test]</code> 验证 <code>update(&amp;mut model, Msg::Increment)</code> 后 <code>model.counter</code> 增加。</li>
+<li>设计一个“两页签切换“的 Action 枚举，画出该 enum 的所有变体。</li>
+<li>阅读 <a href="https://github.com/ratatui-org/ratatui-async-template">ratatui-async-template</a> 的源码，找出它如何把 crossterm 事件转成 <code>Action</code> 并送到主循环。</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch09-events.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch11-async-tui.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch09-events.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch11-async-tui.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
